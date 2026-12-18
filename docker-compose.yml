@@ -1,0 +1,56 @@
+# I2CU-ADAPT monitoring dashboard
+#
+#   docker compose up -d --build        build and start the dashboard (page + API, one container)
+#   docker compose logs -f app          follow its logs
+#
+# Settings and passwords are read from .env next to this file (copy .env.example).
+#
+# RabbitMQ is only started with the "broker" profile:
+#   docker compose --profile broker up -d
+# Every cart connects to RabbitMQ with its own login, created by hand in the admin page.
+# Re-creating the RabbitMQ container can lose those logins, so the normal command above
+# never touches it. See README.md before using the profile on a server that already runs one.
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        # The BME server reaches npm and PyPI through the hospital proxy
+        http_proxy: ${BUILD_HTTP_PROXY:-}
+        https_proxy: ${BUILD_HTTP_PROXY:-}
+    image: rtsm-image
+    container_name: rtsm-container
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # The dashboard stays at the address people already use (port 5401)
+      - "${DASHBOARD_PORT:-5401}:80"
+    volumes:
+      # Certificates for HTTPS (SSL_CERTFILE, SSL_KEYFILE) and RabbitMQ TLS (RABBIT_CA_FILE)
+      - ./certs:/certs:ro
+
+  rabbitmq:
+    profiles: ["broker"]
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    # A fixed hostname keeps RabbitMQ's data (users, queues) when the container is re-created
+    hostname: rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      # Taken from .env. Only used the first time RabbitMQ starts with an empty data volume.
+      - RABBITMQ_DEFAULT_USER
+      - RABBITMQ_DEFAULT_PASS
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      # For TLS, see "RabbitMQ TLS" in README.md:
+      # - ./rabbitmq/20-tls.conf:/etc/rabbitmq/conf.d/20-tls.conf:ro
+      # - ./certs:/certs:ro
+    # and add the TLS port:
+    #   ports: - "5671:5671"
+
+volumes:
+  rabbitmq_data:

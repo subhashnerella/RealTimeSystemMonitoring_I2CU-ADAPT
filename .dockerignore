@@ -1,0 +1,12 @@
+# Kept out of the image. Settings and passwords come from .env at run time
+# (docker-compose.yml env_file), so they are never built into the image.
+.git
+**/.env
+**/.env.local
+**/node_modules
+frontend/dist
+**/__pycache__
+**/*.py[cod]
+**/*.log
+# Mounted at run time instead (docker-compose.yml)
+certs
