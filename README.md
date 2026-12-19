@@ -62,6 +62,10 @@ docker compose run --rm --no-deps app python -m utils.auth new-secret
 
 For local development, see `backend/README.md` and `frontend/README.md`.
 
+## Cite this
+
+There is no paper about this software itself. To refer to it, please cite: iHeal Lab, University of Florida, *I2CU-ADAPT: RealTimeSystemMonitoring_I2CU-ADAPT*, https://github.com/subhashnerella/RealTimeSystemMonitoring_I2CU-ADAPT.
+
 ---
 
 Developed at the iHeal Lab, University of Florida, for the I2CU-ADAPT study.
